@@ -1,0 +1,16 @@
+{
+  "name": "CamScan Local - Escáner de Documentos",
+  "short_name": "CamScan Local",
+  "description": "Escáner de documentos y herramientas PDF 100% local, sin cuenta y sin anuncios.",
+  "start_url": "./index.html#/file/recent",
+  "display": "standalone",
+  "background_color": "#F5F7FA",
+  "theme_color": "#00B796",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%2300B796'/%3E%3Cpath d='M52 44h60l32 32v72a12 12 0 0 1-12 12H52a12 12 0 0 1-12-12V56a12 12 0 0 1 12-12z' fill='none' stroke='%23fff' stroke-width='10'/%3E%3Cpath d='M112 44v32h32M40 104h112' stroke='%23fff' stroke-width='10' stroke-linecap='round'/%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml"
+    }
+  ]
+}

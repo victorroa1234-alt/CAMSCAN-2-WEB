@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CamScan Local — Escáner de Documentos</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#00B796" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Left Sidebar (mirrors camscanner.com/file/recent) -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-logo">
+          <svg viewBox="0 0 32 32" width="28" height="28" fill="none">
+            <rect width="32" height="32" rx="8" fill="#00B796"/>
+            <path d="M9 7h10l5 5v13a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2z" stroke="#fff" stroke-width="2" fill="none"/>
+            <path d="M19 7v5h5M7 17h18" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-name">CamScan</span>
+          <span class="brand-badge">Local • Sin Anuncios</span>
+        </div>
+      </div>
+
+      <div class="sidebar-cta">
+        <button class="btn-primary-scan" id="btnNewScan">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M12 5v14M5 12h14"/>
+          </svg>
+          <span>Escanear / Subir</span>
+        </button>
+        <input type="file" id="fileInput" accept="image/*" multiple hidden />
+      </div>
+
+      <nav class="sidebar-nav">
+        <a href="#/file/recent" class="nav-item active" data-route="/file/recent">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/>
+          </svg>
+          <span>Reciente</span>
+        </a>
+        <a href="#/file/all" class="nav-item" data-route="/file/all">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/>
+          </svg>
+          <span>Mi documento</span>
+        </a>
+        <a href="#/file/starred" class="nav-item" data-route="/file/starred">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+          </svg>
+          <span>Favoritos</span>
+        </a>
+        <a href="#/tools" class="nav-item" data-route="/tools">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/>
+            <rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>
+          </svg>
+          <span>Todas las herramientas</span>
+        </a>
+        <a href="#/file/trash" class="nav-item" data-route="/file/trash">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+            <path d="M10 11v6M14 11v6"/>
+          </svg>
+          <span>Papelera</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="storage-card">
+          <div class="storage-header">
+            <span>Almacenamiento local</span>
+            <span id="storageText">0 MB</span>
+          </div>
+          <div class="storage-bar"><div class="storage-fill" id="storageFill" style="width: 4%"></div></div>
+          <div class="storage-note">Sin cuenta • 100% privado en tu dispositivo</div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="main-area">
+      <header class="topbar">
+        <button class="mobile-menu-btn" id="btnMobileMenu" aria-label="Menú">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>
+          </svg>
+        </button>
+
+        <div class="search-box">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+          </svg>
+          <input type="text" id="searchInput" placeholder="Buscar documentos, etiquetas..." />
+        </div>
+
+        <div class="topbar-actions">
+          <button class="btn-outline" id="btnCameraScan" title="Abrir cámara">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+              <circle cx="12" cy="13" r="4"/>
+            </svg>
+            <span class="hide-sm">Cámara</span>
+          </button>
+          <button class="btn-outline" id="btnBatchMode">Seleccionar</button>
+          <div class="view-toggle">
+            <button class="icon-btn active" id="btnViewGrid" title="Vista cuadrícula">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/>
+                <rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/>
+              </svg>
+            </button>
+            <button class="icon-btn" id="btnViewList" title="Vista lista">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/>
+                <line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Batch Action Bar -->
+      <div class="batch-bar hidden" id="batchBar">
+        <span id="batchCount">0 seleccionados</span>
+        <div class="batch-btns">
+          <button class="btn-sm" id="btnBatchMerge">Unir en PDF</button>
+          <button class="btn-sm" id="btnBatchExport">Descargar PDF</button>
+          <button class="btn-sm btn-danger" id="btnBatchDelete">Eliminar</button>
+          <button class="btn-sm" id="btnBatchCancel">Cancelar</button>
+        </div>
+      </div>
+
+      <!-- Content Area -->
+      <section class="content-area" id="contentArea">
+        <div class="section-header">
+          <div>
+            <h1 id="pageTitle">Reciente</h1>
+            <p class="section-sub" id="pageSubtitle">Documentos escaneados y editados recientemente</p>
+          </div>
+          <div class="section-controls" id="folderControls">
+            <select id="sortSelect" class="select-clean">
+              <option value="updatedDesc">Más recientes</option>
+              <option value="nameAsc">Nombre (A-Z)</option>
+              <option value="pagesDesc">Más páginas</option>
+            </select>
+            <button class="btn-outline hidden" id="btnNewFolder">+ Nueva carpeta</button>
+            <button class="btn-outline hidden" id="btnEmptyTrash">Vaciar papelera</button>
+          </div>
+        </div>
+
+        <!-- Drag & Drop Zone -->
+        <div class="drop-banner" id="dropBanner">
+          <span>Arrastra imágenes aquí para escanearlas al instante o haz clic en <strong>+ Escanear / Subir</strong></span>
+        </div>
+
+        <!-- Dynamic Container -->
+        <div id="mainContainer" class="doc-grid"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Document Viewer & Multi-Page Editor Modal -->
+  <div class="modal hidden" id="docModal">
+    <div class="modal-backdrop" data-close="docModal"></div>
+    <div class="modal-panel modal-xl">
+      <div class="modal-header">
+        <div class="doc-title-wrap">
+          <input type="text" id="docTitleInput" class="doc-title-input" value="Documento" />
+          <span class="doc-meta-pill" id="docPageCountPill">1 página</span>
+        </div>
+        <div class="modal-header-actions">
+          <button class="btn-outline" id="btnAddPage">+ Añadir página</button>
+          <button class="btn-outline" id="btnPrintDoc">Imprimir</button>
+          <button class="btn-outline" id="btnExportJpg">JPG</button>
+          <button class="btn-primary" id="btnExportPdf">Exportar PDF</button>
+          <button class="icon-btn" data-close="docModal" title="Cerrar">✕</button>
+        </div>
+      </div>
+
+      <div class="editor-body">
+        <!-- Page Thumbnails Rail -->
+        <div class="pages-rail" id="pagesRail"></div>
+
+        <!-- Active Page Canvas & Controls -->
+        <div class="editor-stage">
+          <div class="canvas-wrap" id="editorCanvasWrap">
+            <canvas id="editorCanvas"></canvas>
+            <svg class="crop-overlay hidden" id="cropOverlay"></svg>
+          </div>
+
+          <!-- Filter & Edit Toolbar -->
+          <div class="editor-toolbar">
+            <div class="toolbar-group">
+              <button class="tool-chip" id="btnToggleCrop">✂️ Recorte Perspectiva</button>
+              <button class="tool-chip hidden" id="btnApplyCrop" style="background:#00B796;color:#fff;">✓ Aplicar Recorte</button>
+              <button class="tool-chip" id="btnRotateLeft">↺ 90°</button>
+              <button class="tool-chip" id="btnRotateRight">↻ 90°</button>
+              <button class="tool-chip" id="btnSignPage">✍ Firma</button>
+              <button class="tool-chip" id="btnWatermarkPage">💧 Marca de Agua</button>
+              <button class="tool-chip" id="btnOcrNote">📝 Notas / Texto</button>
+            </div>
+
+            <div class="filters-strip" id="filtersStrip">
+              <button class="filter-btn active" data-filter="original">Original</button>
+              <button class="filter-btn" data-filter="brighten">Aclarar</button>
+              <button class="filter-btn" data-filter="enhance">Mejorar</button>
+              <button class="filter-btn" data-filter="bw">B&amp;N</button>
+              <button class="filter-btn" data-filter="economy">Eco</button>
+              <button class="filter-btn" data-filter="shadow">Sin Sombra</button>
+            </div>
+
+            <div class="sliders-row">
+              <label>Brillo <input type="range" id="sliderBrightness" min="-80" max="80" value="0" /></label>
+              <label>Contraste <input type="range" id="sliderContrast" min="-60" max="100" value="0" /></label>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Camera Modal -->
+  <div class="modal hidden" id="cameraModal">
+    <div class="modal-backdrop" data-close="cameraModal"></div>
+    <div class="modal-panel modal-md">
+      <div class="modal-header">
+        <h2>Escáner de Cámara</h2>
+        <button class="icon-btn" data-close="cameraModal">✕</button>
+      </div>
+      <div class="camera-body">
+        <video id="cameraVideo" autoplay playsinline></video>
+        <div class="camera-guide"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-outline" data-close="cameraModal">Cancelar</button>
+        <button class="btn-primary" id="btnCapturePhoto">📷 Capturar Documento</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Signature Modal -->
+  <div class="modal hidden" id="signModal">
+    <div class="modal-backdrop" data-close="signModal"></div>
+    <div class="modal-panel modal-sm">
+      <div class="modal-header">
+        <h2>Dibujar Firma</h2>
+        <button class="icon-btn" data-close="signModal">✕</button>
+      </div>
+      <div class="sign-body">
+        <canvas id="signCanvas" width="420" height="180"></canvas>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-outline" id="btnClearSign">Limpiar</button>
+        <button class="btn-primary" id="btnApplySign">Insertar Firma</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast hidden" id="toast"></div>
+
+  <script src="storage.js"></script>
+  <script src="pdf.js"></script>
+  <script src="scanner.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
